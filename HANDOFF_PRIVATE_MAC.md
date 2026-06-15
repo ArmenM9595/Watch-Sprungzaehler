@@ -87,5 +87,13 @@ xcodebuild -project AppleSeilspringzaehler.xcodeproj \
 Wenn Codex auf dem privaten Mac nicht automatisch diesen Thread sieht, dieses Repository oeffnen und Codex bitten:
 
 ```text
-Lies README.md, CURRENT_STATUS.md und HANDOFF_PRIVATE_MAC.md und mach mit der Apple-Watch-Installation weiter.
+Lies README.md, CURRENT_STATUS.md, HANDOFF_PRIVATE_MAC.md und docs/AI_HANDOFF.md und mach mit der Apple-Watch-Installation weiter.
 ```
+
+Weitere wichtige Dateien:
+
+- `docs/ARCHITECTURE.md`
+- `docs/INSTALL_ON_WATCH.md`
+- `docs/TESTING.md`
+- `docs/CALIBRATION.md`
+- `docs/GITHUB_PUSH.md`

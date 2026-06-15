@@ -1,39 +1,49 @@
-# Apple Seilspringzaehler
+# Watch Sprungzaehler
 
 Private watchOS SwiftUI app for counting jump rope workouts on Apple Watch.
 
-## Current scope
+The app is intentionally small and Apple-Watch-first: one main workout screen, a local history page, and a setup page for calibration and motion recording.
 
-- Clean Apple-Watch-first SwiftUI frontend
+## Features
+
+- Watch-only SwiftUI app
 - Start, pause, resume, and stop controls
-- Live jump detection using Apple Watch accelerometer data
-- Sensitivity calibration page for adjusting the detector on-device
-- Optional motion-sample recording for later algorithm tuning
-- Local workout history using `UserDefaults`
-- Saved sessions with date, duration, and jump count
-- Generated Xcode project: `AppleSeilspringzaehler.xcodeproj`
-- Placeholder App Icon set for local development builds
+- Live jump detection from accelerometer magnitude
+- Local workout history with date, duration, and jump count
+- Sensitivity calibration on the Watch
+- Optional motion sample recording for later detector tuning
+- CSV recordings with `relativeTime`, `accelerationMagnitude`, and `detectedJump`
+- Local simulation tests for detector, workout state, and recording behavior
 
-## Local verification
+## Repository Map
 
-The source has been checked locally with:
-
-```sh
-swiftc -module-cache-path .build/module-cache -typecheck \
-  AppleSeilspringzaehlerWatchApp/AppleSeilspringzaehlerWatchApp.swift \
-  AppleSeilspringzaehlerWatchApp/Models/JumpSession.swift \
-  AppleSeilspringzaehlerWatchApp/Stores/SessionStore.swift \
-  AppleSeilspringzaehlerWatchApp/Stores/WorkoutViewModel.swift \
-  AppleSeilspringzaehlerWatchApp/Utilities/DisplayFormatters.swift \
-  AppleSeilspringzaehlerWatchApp/Sensors/JumpDetector.swift \
-  AppleSeilspringzaehlerWatchApp/Sensors/JumpMotionManager.swift \
-  AppleSeilspringzaehlerWatchApp/Views/ContentView.swift \
-  AppleSeilspringzaehlerWatchApp/Views/WorkoutView.swift \
-  AppleSeilspringzaehlerWatchApp/Views/HistoryView.swift \
-  AppleSeilspringzaehlerWatchApp/Views/SessionRow.swift
+```text
+AppleSeilspringzaehler.xcodeproj/        Xcode project
+AppleSeilspringzaehlerWatchApp/          watchOS app source
+  Models/                                Stored domain models
+  Sensors/                               CoreMotion, jump detection, recording
+  Stores/                                App state and persistence
+  Utilities/                             Formatting helpers
+  Views/                                 SwiftUI screens/components
+Tests/                                   Standalone Swift simulation tests
+Tools/                                   Development utilities
+docs/                                    Architecture, setup, tests, handoff
+CURRENT_STATUS.md                        Current verified state and blockers
+HANDOFF_PRIVATE_MAC.md                   Handoff notes for continuing elsewhere
 ```
 
-Simulation tests:
+## Start Here
+
+For a new developer or AI assistant:
+
+1. Read [CURRENT_STATUS.md](CURRENT_STATUS.md).
+2. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+3. Read [docs/INSTALL_ON_WATCH.md](docs/INSTALL_ON_WATCH.md).
+4. Run the tests from [docs/TESTING.md](docs/TESTING.md).
+
+## Local Verification
+
+Run the standalone simulations:
 
 ```sh
 swiftc -module-cache-path .build/module-cache \
@@ -60,28 +70,32 @@ swiftc -module-cache-path .build/module-cache \
 .build/motion-recorder-simulation
 ```
 
-## Install on Apple Watch for private use
+Run a generic watchOS build:
 
-1. Install Xcode from the Mac App Store.
-2. Open `AppleSeilspringzaehler.xcodeproj`.
-3. In Signing & Capabilities, select your personal team.
-4. Connect your iPhone and make sure your Apple Watch is paired and unlocked.
-5. Enable Developer Mode if Xcode asks for it.
-6. Select your paired Apple Watch as the run destination.
-7. Press Run.
-
-## Motion recording for calibration
-
-On the Watch, swipe to the Setup page and enable `Aufnahme`. After a workout is stopped, the app stores a CSV in its documents container with:
-
-```text
-relativeTime,accelerationMagnitude,detectedJump
+```sh
+xcodebuild -project AppleSeilspringzaehler.xcodeproj \
+  -scheme "AppleSeilspringzaehler Watch App" \
+  -configuration Debug \
+  -destination 'generic/platform=watchOS' \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
-Those recordings can be pulled from the simulator or Xcode device container and used to tune the thresholds.
+## Installing On A Watch
 
-For private use without the paid Apple Developer Program, installation is done from Xcode to your own device. Downloading through TestFlight, the App Store, or a shareable iPhone link requires Apple's paid Developer Program.
+See [docs/INSTALL_ON_WATCH.md](docs/INSTALL_ON_WATCH.md).
 
-## Next step
+For private use without a paid Apple Developer Program membership, installation is done from Xcode onto the owner device. A public download link, TestFlight, or App Store distribution requires Apple's paid Developer Program.
 
-Create/open the Xcode watchOS project and run on a paired Apple Watch for real-world calibration.
+## Calibration Workflow
+
+1. Install and run the app on Apple Watch.
+2. Swipe to the Setup page.
+3. Enable `Aufnahme`.
+4. Complete a short real jump rope workout.
+5. Stop the workout.
+6. Pull the generated CSV from the app container.
+7. Tune thresholds in `JumpDetectorConfiguration`.
+
+## Current Limitation
+
+The app currently uses foreground CoreMotion updates. For long real-world workouts, add a proper watchOS workout or extended runtime session so watchOS keeps sensor collection active more reliably.

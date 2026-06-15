@@ -1,41 +1,27 @@
 # Current Status
 
-Updated on: 2026-06-08
+Updated on: 2026-06-15
 
-## What works
+## Summary
 
-- Native SwiftUI watchOS app exists in `AppleSeilspringzaehlerWatchApp/`.
-- Xcode project exists: `AppleSeilspringzaehler.xcodeproj`.
-- App builds successfully for watchOS with `CODE_SIGNING_ALLOWED=NO`.
-- App builds, installs, and launches successfully in the watchOS Simulator.
-- App is marked as Watch-only via `WKWatchOnly = YES`.
-- Deployment target was lowered to watchOS 7.0 for the detected Apple Watch SE.
-- Jump detection logic is implemented and covered by local simulation tests.
-- Workout start, pause, resume, stop, and local history are implemented.
-- A third Setup page now offers sensitivity calibration and optional motion recording.
-- When motion recording is enabled, the app writes a CSV file into the app documents container after stopping a workout.
-- CSV rows contain relative time, acceleration magnitude, and whether the detector counted a jump at that sample.
+The watchOS app is implemented and verified in simulator/local builds. The real Apple Watch install is blocked on the current corporate Mac by CoreDevice/Bonjour transport issues, not by app source code.
 
-## Last verified commands
+## Implemented
 
-```sh
-xcodebuild -project AppleSeilspringzaehler.xcodeproj \
-  -scheme "AppleSeilspringzaehler Watch App" \
-  -configuration Debug \
-  -derivedDataPath .build/XcodeDerivedData \
-  -destination 'generic/platform=watchOS' \
-  CODE_SIGNING_ALLOWED=NO build
-```
+- Watch-only SwiftUI app in `AppleSeilspringzaehlerWatchApp/`.
+- Xcode project: `AppleSeilspringzaehler.xcodeproj`.
+- Start, pause, resume, and stop workflow.
+- Saved local workout history.
+- Accelerometer-based jump detection.
+- Setup page with sensitivity calibration.
+- Optional motion recording to CSV for real-world tuning.
+- Local simulation tests for jump detection, workout state, and recording.
+- Deployment target: watchOS 7.0 for Apple Watch SE compatibility.
+- Team ID currently configured in the Xcode project: `KLH7J9Q4L1`.
 
-Result: `BUILD SUCCEEDED`
+## Verified
 
-Simulator install and launch also succeeded for:
-
-```text
-de.armen.private.Seilspringzaehler.watchapp
-```
-
-Additional local simulations passed:
+Passed on 2026-06-15:
 
 ```text
 .build/jump-detector-simulation
@@ -43,33 +29,48 @@ Additional local simulations passed:
 .build/motion-recorder-simulation
 ```
 
-## Real device state
+Previously verified:
 
-Detected devices:
+- watchOS Simulator build
+- watchOS Simulator install/launch
+- generic watchOS device build with `CODE_SIGNING_ALLOWED=NO`
 
-- iPhone: `iPhone von Armen Mnatsakanyan (2)`
-- Watch: `Apple Watch von Armen`
+## Known Device State On Corporate Mac
 
-The Watch is visible to CoreDevice, but Xcode cannot install yet because signing is not configured.
-
-## Current blocker
-
-Xcode signing is missing:
+Xcode/CoreDevice can list the real devices:
 
 ```text
-Signing for "AppleSeilspringzaehler Watch App" requires a development team.
-0 valid identities found
+Apple Watch von Armen: available (paired)
+iPhone von Armen Mnatsakanyan (2): connected
 ```
 
-## Next step
+But the Mac cannot resolve the CoreDevice hostnames:
 
-In Xcode:
+```text
+AppleWatch-von-Armen.coredevice.local
+iPhone-von-Armen-Mnatsakanyan-2.coredevice.local
+```
 
-1. Open `Xcode > Settings > Accounts`.
-2. Add the private Apple ID.
-3. Open target `AppleSeilspringzaehler Watch App`.
-4. Go to `Signing & Capabilities`.
-5. Select the Personal Team.
-6. Let Xcode create a development certificate/profile if prompted.
+Observed errors:
 
-After that, retry the signed build/install on the real Watch. For real-world calibration, enable `Aufnahme` on the Setup page, complete a short jump rope workout, stop it, and pull the generated CSV from the app container for analysis.
+```text
+Control channel connection timed out while in state preparing
+Transport error
+```
+
+Likely cause: corporate security stack, VPN, firewall, Bonjour/mDNS filtering, or MDM restrictions.
+
+## Recommended Next Step
+
+Continue on a private Mac:
+
+1. Clone/pull this repository.
+2. Open `AppleSeilspringzaehler.xcodeproj`.
+3. Sign in to Xcode with the private Apple ID.
+4. Confirm `Signing & Capabilities`.
+5. Connect iPhone, trust the Mac, unlock iPhone and Watch.
+6. Enable Developer Mode on iPhone and Watch.
+7. Keep Mac, iPhone, and Watch on a private WLAN without VPN/filtering.
+8. Run on `Apple Watch von Armen`.
+
+Then perform the calibration workflow from [docs/CALIBRATION.md](docs/CALIBRATION.md).
