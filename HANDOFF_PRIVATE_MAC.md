@@ -92,8 +92,13 @@ Lies README.md, CURRENT_STATUS.md, HANDOFF_PRIVATE_MAC.md und docs/AI_HANDOFF.md
 
 Weitere wichtige Dateien:
 
+- `docs/PROJECT_OVERVIEW.md`
+- `docs/FEATURES.md`
+- `docs/UI_AND_FLOWS.md`
 - `docs/ARCHITECTURE.md`
+- `docs/DATA_MODEL.md`
 - `docs/INSTALL_ON_WATCH.md`
 - `docs/TESTING.md`
 - `docs/CALIBRATION.md`
+- `docs/ROADMAP.md`
 - `docs/GITHUB_PUSH.md`

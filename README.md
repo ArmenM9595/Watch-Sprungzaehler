@@ -37,9 +37,26 @@ HANDOFF_PRIVATE_MAC.md                   Handoff notes for continuing elsewhere
 For a new developer or AI assistant:
 
 1. Read [CURRENT_STATUS.md](CURRENT_STATUS.md).
-2. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-3. Read [docs/INSTALL_ON_WATCH.md](docs/INSTALL_ON_WATCH.md).
-4. Run the tests from [docs/TESTING.md](docs/TESTING.md).
+2. Read [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md).
+3. Read [docs/FEATURES.md](docs/FEATURES.md).
+4. Read [docs/UI_AND_FLOWS.md](docs/UI_AND_FLOWS.md).
+5. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+6. Read [docs/INSTALL_ON_WATCH.md](docs/INSTALL_ON_WATCH.md).
+7. Run the tests from [docs/TESTING.md](docs/TESTING.md).
+
+## Documentation
+
+- [Project Overview](docs/PROJECT_OVERVIEW.md): product vision, users, goals, success criteria
+- [Feature Catalog](docs/FEATURES.md): implemented functions and future features
+- [UI And Flows](docs/UI_AND_FLOWS.md): screens, states, Mermaid flow diagrams
+- [Architecture](docs/ARCHITECTURE.md): components and motion pipeline
+- [Data Model](docs/DATA_MODEL.md): session, motion sample, recording data structures
+- [Installation](docs/INSTALL_ON_WATCH.md): Xcode and Apple Watch setup
+- [Testing](docs/TESTING.md): simulation and build commands
+- [Calibration](docs/CALIBRATION.md): real-motion tuning workflow
+- [Roadmap](docs/ROADMAP.md): next phases
+- [AI Handoff](docs/AI_HANDOFF.md): compact context for another AI assistant
+- [GitHub Push](docs/GITHUB_PUSH.md): repository push notes
 
 ## Local Verification
 
