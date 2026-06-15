@@ -7,6 +7,8 @@ Private watchOS SwiftUI app for counting jump rope workouts on Apple Watch.
 - Clean Apple-Watch-first SwiftUI frontend
 - Start, pause, resume, and stop controls
 - Live jump detection using Apple Watch accelerometer data
+- Sensitivity calibration page for adjusting the detector on-device
+- Optional motion-sample recording for later algorithm tuning
 - Local workout history using `UserDefaults`
 - Saved sessions with date, duration, and jump count
 - Generated Xcode project: `AppleSeilspringzaehler.xcodeproj`
@@ -48,6 +50,14 @@ swiftc -module-cache-path .build/module-cache \
   -o .build/workout-view-model-simulation
 
 .build/workout-view-model-simulation
+
+swiftc -module-cache-path .build/module-cache \
+  AppleSeilspringzaehlerWatchApp/Sensors/JumpDetector.swift \
+  AppleSeilspringzaehlerWatchApp/Sensors/MotionRecorder.swift \
+  Tests/MotionRecorderSimulation.swift \
+  -o .build/motion-recorder-simulation
+
+.build/motion-recorder-simulation
 ```
 
 ## Install on Apple Watch for private use
@@ -59,6 +69,16 @@ swiftc -module-cache-path .build/module-cache \
 5. Enable Developer Mode if Xcode asks for it.
 6. Select your paired Apple Watch as the run destination.
 7. Press Run.
+
+## Motion recording for calibration
+
+On the Watch, swipe to the Setup page and enable `Aufnahme`. After a workout is stopped, the app stores a CSV in its documents container with:
+
+```text
+relativeTime,accelerationMagnitude,detectedJump
+```
+
+Those recordings can be pulled from the simulator or Xcode device container and used to tune the thresholds.
 
 For private use without the paid Apple Developer Program, installation is done from Xcode to your own device. Downloading through TestFlight, the App Store, or a shareable iPhone link requires Apple's paid Developer Program.
 

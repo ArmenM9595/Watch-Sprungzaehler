@@ -1,6 +1,11 @@
+.DS_Store
 .build/
 DerivedData/
 *.xcuserdata/
-xcuserdata/
 *.xcuserstate
-.DS_Store
+*.xcresult
+*.ipa
+*.xcarchive
+*.dSYM
+xcuserdata/
+UserInterfaceState.xcuserstate

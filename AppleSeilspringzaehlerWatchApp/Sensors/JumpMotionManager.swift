@@ -9,16 +9,30 @@ final class JumpMotionManager: ObservableObject {
     @Published private(set) var isAvailable = false
     @Published private(set) var statusMessage = "Sensor bereit"
 
-    private let detector = JumpDetector()
+    private var detector = JumpDetector()
+    private let recorder = MotionRecorder()
+    private var recordsMotionSamples = false
     private var onJump: (() -> Void)?
 
     #if (os(watchOS) || os(iOS)) && canImport(CoreMotion)
     private let motionManager = CMMotionManager()
     #endif
 
-    func start(onJump: @escaping () -> Void) {
+    func start(
+        configuration: JumpDetectorConfiguration,
+        recordsMotionSamples: Bool,
+        resetsRecording: Bool,
+        onJump: @escaping () -> Void
+    ) {
         self.onJump = onJump
+        self.recordsMotionSamples = recordsMotionSamples
+        detector = JumpDetector(configuration: configuration)
         detector.reset()
+        if recordsMotionSamples && resetsRecording {
+            recorder.start()
+        } else if !recordsMotionSamples {
+            recorder.reset()
+        }
 
         #if (os(watchOS) || os(iOS)) && canImport(CoreMotion)
         guard motionManager.isAccelerometerAvailable else {
@@ -47,7 +61,12 @@ final class JumpMotionManager: ObservableObject {
             )
 
             Task { @MainActor in
-                if self.detector.process(sample) {
+                let detectedJump = self.detector.process(sample)
+                if self.recordsMotionSamples {
+                    self.recorder.record(sample, detectedJump: detectedJump)
+                }
+
+                if detectedJump {
                     self.onJump?()
                 }
             }
@@ -58,7 +77,7 @@ final class JumpMotionManager: ObservableObject {
         #endif
     }
 
-    func stop() {
+    func pause() {
         #if (os(watchOS) || os(iOS)) && canImport(CoreMotion)
         motionManager.stopAccelerometerUpdates()
         #endif
@@ -66,5 +85,19 @@ final class JumpMotionManager: ObservableObject {
         detector.reset()
         onJump = nil
         statusMessage = "Sensor bereit"
+    }
+
+    func stop() -> String? {
+        pause()
+        defer {
+            recordsMotionSamples = false
+        }
+
+        guard recordsMotionSamples else {
+            recorder.reset()
+            return nil
+        }
+
+        return recorder.finish()
     }
 }

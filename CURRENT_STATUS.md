@@ -1,6 +1,6 @@
 # Current Status
 
-Paused on: 2026-06-05
+Updated on: 2026-06-08
 
 ## What works
 
@@ -12,6 +12,9 @@ Paused on: 2026-06-05
 - Deployment target was lowered to watchOS 7.0 for the detected Apple Watch SE.
 - Jump detection logic is implemented and covered by local simulation tests.
 - Workout start, pause, resume, stop, and local history are implemented.
+- A third Setup page now offers sensitivity calibration and optional motion recording.
+- When motion recording is enabled, the app writes a CSV file into the app documents container after stopping a workout.
+- CSV rows contain relative time, acceleration magnitude, and whether the detector counted a jump at that sample.
 
 ## Last verified commands
 
@@ -30,6 +33,14 @@ Simulator install and launch also succeeded for:
 
 ```text
 de.armen.private.Seilspringzaehler.watchapp
+```
+
+Additional local simulations passed:
+
+```text
+.build/jump-detector-simulation
+.build/workout-view-model-simulation
+.build/motion-recorder-simulation
 ```
 
 ## Real device state
@@ -61,4 +72,4 @@ In Xcode:
 5. Select the Personal Team.
 6. Let Xcode create a development certificate/profile if prompted.
 
-After that, retry the signed build/install on the real Watch.
+After that, retry the signed build/install on the real Watch. For real-world calibration, enable `Aufnahme` on the Setup page, complete a short jump rope workout, stop it, and pull the generated CSV from the app container for analysis.

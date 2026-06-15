@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var sessionStore: SessionStore
     @StateObject private var workout = WorkoutViewModel()
+    @StateObject private var settings = CalibrationSettings()
 
     var body: some View {
         tabs
@@ -11,12 +12,14 @@ struct ContentView: View {
     @ViewBuilder
     private var tabs: some View {
         let tabView = TabView {
-            WorkoutView(workout: workout) { session in
+            WorkoutView(workout: workout, settings: settings) { session in
                 sessionStore.add(session)
             }
 
             HistoryView()
                 .environmentObject(sessionStore)
+
+            SettingsView(settings: settings)
         }
 
         #if os(watchOS)

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WorkoutView: View {
     @ObservedObject var workout: WorkoutViewModel
+    @ObservedObject var settings: CalibrationSettings
     @StateObject private var motionManager = JumpMotionManager()
 
     let onFinish: (JumpSession) -> Void
@@ -45,7 +46,11 @@ struct WorkoutView: View {
         case .idle:
             Button {
                 workout.start()
-                motionManager.start {
+                motionManager.start(
+                    configuration: settings.detectorConfiguration,
+                    recordsMotionSamples: settings.recordsMotionSamples,
+                    resetsRecording: true
+                ) {
                     workout.recordDetectedJump()
                 }
             } label: {
@@ -59,7 +64,7 @@ struct WorkoutView: View {
             HStack(spacing: 8) {
                 Button {
                     workout.pause()
-                    motionManager.stop()
+                    motionManager.pause()
                 } label: {
                     Image(systemName: "pause.fill")
                         .frame(maxWidth: .infinity)
@@ -83,7 +88,11 @@ struct WorkoutView: View {
             HStack(spacing: 8) {
                 Button {
                     workout.resume()
-                    motionManager.start {
+                    motionManager.start(
+                        configuration: settings.detectorConfiguration,
+                        recordsMotionSamples: settings.recordsMotionSamples,
+                        resetsRecording: false
+                    ) {
                         workout.recordDetectedJump()
                     }
                 } label: {
@@ -119,7 +128,9 @@ struct WorkoutView: View {
     }
 
     private func finishWorkout() {
-        motionManager.stop()
+        if let recordingSummary = motionManager.stop() {
+            settings.updateLastRecordingSummary(recordingSummary)
+        }
         guard let session = workout.stop() else { return }
         onFinish(session)
     }
